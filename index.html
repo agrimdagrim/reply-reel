@@ -1,0 +1,148 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reply reel maker</title>
+<style>@font-face{font-family:P;src:url(Poppins-Bold.ttf)}
+body{font:16px system-ui;max-width:720px;margin:24px auto;padding:0 16px}textarea,input{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0 14px}
+textarea{height:130px}button{padding:11px 22px;font:inherit;cursor:pointer}video{width:240px;display:block;margin:8px 0;border-radius:8px}section{border-top:1px solid #ddd;padding:14px 0}small{color:#666}</style>
+<h1>Reply reel maker</h1>
+<label>Comments, one per line<textarea id=comments>@priya_s: मेरी उम्र 27 है
+@rahul.k: 45</textarea></label>
+<label>Today's gold price (₹ per 10 g, 24K) <small id=asof>as of 12 Dec 2026, please update</small><input id=today type=number value=128510></label>
+<label>Sarvam API key <small>(optional, for the voice. Sent only to Sarvam and not saved.)</small><input id=key type=password autocomplete=off></label>
+<label>Sarvam voice ID<input id=voice value=shubh_enhi_ads></label>
+<button id=go>Generate reels</button> <span id=status></span>
+<p><small>Keep this tab open while it records (about 15 seconds per reel). Values are approximate: yearly average for the birth year, no GST or making charges.</small></p>
+<div id=out></div>
+<script>
+
+const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d'),INK='#2b1a12',W=1080,H=1920;
+let ST=[],CAP=[],D={};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const back=x=>{x=cl(x);const s=1.9;return 1+(s+1)*(x-1)**3+s*(x-1)**2};
+const ease=x=>{x=cl(x);return x*x*(3-2*x)};
+const R=(i)=>{const s=Math.sin(i*127.1)*43758.5;return s-Math.floor(s)};
+function fs(f,lw=8){if(f){g.fillStyle=f;g.fill()}if(lw){g.lineWidth=lw;g.strokeStyle=INK;g.lineJoin=g.lineCap='round';g.stroke()}}
+function el(x,y,rx,ry,f,lw){g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);fs(f,lw)}
+function rr(x,y,w,h,r,f,lw){g.beginPath();g.roundRect(x,y,w,h,r);fs(f,lw)}
+function poly(p,f,lw){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();fs(f,lw)}
+function line(p,col=INK,lw=8){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.lineWidth=lw;g.strokeStyle=col;g.lineCap=g.lineJoin='round';g.stroke()}
+function txt(s,x,y,sz,col='#fff',out=0,al='center'){g.font=`700 ${sz}px P`;g.textAlign=al;g.textBaseline='middle';if(out){g.lineWidth=out;g.strokeStyle=INK;g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
+function at(x,y,s,rot,fn){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);fn();g.restore()}
+function pill(s,x,y,t,sz=64,bg='#ffd23f',col=INK,rot=-.04){if(t<0)return;at(x,y,back(t/.3),rot,()=>{g.font=`700 ${sz}px P`;const w=g.measureText(s).width+sz*1.3;rr(-w/2,-sz*.85,w,sz*1.7,sz*.8,bg,7);txt(s,0,4,sz,col)})}
+function bg(a,b){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,W,H)}
+function floor(y,col='#c8553d'){g.fillStyle=col;g.fillRect(-200,y,W+400,H-y+200);line([[-200,y],[W+200,y]]);for(let i=-3;i<12;i++)line([[i*140,y+8],[i*140-180,H+100]],'#00000012',6)}
+function rays(x,y,t,col){g.save();g.translate(x,y);g.rotate(t*.25);g.fillStyle=col;for(let i=0;i<16;i++){g.beginPath();g.moveTo(0,0);g.arc(0,0,1600,i*Math.PI/8,i*Math.PI/8+.19);g.fill()}g.restore()}
+/* character: origin at feet, ~620 tall */
+function person(who,x,y,s,o={}){const t=o.t||0,riya=who=='r',hair=o.grey?(o.grey>1?'#e9e6e1':'#9b9490'):null,skin=riya?'#eab68c':'#d9a074',m=o.mood||'calm';
+at(x,y+Math.sin(t*5+(riya?1:0))*5,s,o.rot||0,()=>{
+ el(0,8,150,24,'#0002',0);
+ [-52,52].forEach(k=>{rr(k-22,-130,44,120,18,riya?'#6b3fa0':'#3b4a6b',8);el(k+(k>0?14:-14),-8,44,22,'#7a2e22')});
+ if(riya)poly([[-78,-330],[78,-330],[135,-100],[-135,-100]],'#e84a5f');else rr(-100,-335,200,225,44,'#3a9bd5');
+ if(!riya){line([[0,-320],[0,-130]],INK,6);[-270,-215,-160].forEach(k=>el(0,k,8,8,'#fff',4))}else poly([[-70,-330],[-20,-332],[95,-105],[35,-102]],'#ffd23f',6);
+ const arm=o.arms||'down';[-1,1].forEach(k=>{let p=[[k*85,-295],[k*140,-225],[k*135,-160]];if(arm=='up')p=[[k*85,-295],[k*170,-340],[k*180,-440]];if(arm=='shrug')p=[[k*85,-295],[k*175,-240],[k*215,-320]];if(arm=='hold')p=[[k*85,-295],[k*125,-215],[k*40,-205]];line(p,INK,40);line(p,skin,26);el(...p[2],25,25,skin)});
+ g.translate(0,-485);g.rotate(Math.sin(t*3)*.02);
+ if(riya){el(0,-20,188,190,hair||'#2f1a14');el(135,-160,72,66,hair||'#2f1a14');el(96,-128,24,24,'#ffd23f')}
+ [-1,1].forEach(k=>el(k*160,15,30,38,skin));el(0,0,165,165,skin);
+ if(riya){g.beginPath();g.arc(0,0,166,Math.PI*1.08,Math.PI*1.92);g.quadraticCurveTo(60,-60,0,-112);g.quadraticCurveTo(-60,-60,-160,-41);fs(hair||'#2f1a14');el(0,-68,11,11,'#d62828',0);[-1,1].forEach(k=>el(k*164,62,15,22,'#ffd23f',5))}
+ else{g.beginPath();g.moveTo(-164,-25);g.bezierCurveTo(-190,-175,-60,-215,20,-190);g.bezierCurveTo(90,-235,190,-190,150,-150);g.bezierCurveTo(185,-110,175,-60,164,-25);g.bezierCurveTo(120,-125,20,-105,-60,-115);g.bezierCurveTo(-120,-110,-150,-80,-164,-25);fs(hair||'#241610')}
+ const blink=((t+(riya?.7:0))%2.9)<.12,lx=(o.look||0)*16;
+ [-1,1].forEach(k=>{const ex=k*62,r=m=='shock'?54:44;
+  if(m=='happy'||m=='laugh'){g.beginPath();g.arc(ex,0,30,Math.PI*1.1,Math.PI*1.9);fs(0,11)}
+  else if(blink)line([[ex-32,-6],[ex+32,-6]]);
+  else{el(ex,-8,r,r,'#fff');el(ex+lx,-6,m=='shock'?9:17,m=='shock'?9:17,INK,0);if(riya)line([[ex+k*34,-42],[ex+k*56,-56]],INK,7)}
+  const tilt=m=='sad'||m=='shock'?-k*18:m=='smug'?k*14:0;line([[ex-36,-78+tilt],[ex+36,-78-tilt]],INK,11);
+  el(k*108,48,24,14,'#e8707055',0)});
+ if(m=='shock')el(0,88,28,36,INK);
+ else if(m=='laugh'){g.beginPath();g.moveTo(-60,62);g.lineTo(60,62);g.quadraticCurveTo(0,150+Math.sin(t*22)*18,-60,62);fs('#6b1f1f')}
+ else if(m=='happy'){g.beginPath();g.moveTo(-48,68);g.quadraticCurveTo(0,128,48,68);g.closePath();fs('#fff')}
+ else if(m=='sad'){g.beginPath();g.arc(0,115,38,Math.PI*1.18,Math.PI*1.82);fs(0,10);el(135,-60,16,26,'#7ec8f2',6)}
+ else if(m=='smug'){line([[-35,85],[5,92],[46,72]])}
+ else{g.beginPath();g.arc(0,62,36,.2*Math.PI,.8*Math.PI);fs(0,10)}
+ if(o.tache){g.beginPath();g.moveTo(0,48);g.quadraticCurveTo(-45,28,-78,66);g.quadraticCurveTo(-35,70,0,56);g.quadraticCurveTo(35,70,78,66);g.quadraticCurveTo(45,28,0,48);fs(hair||'#241610',6)}
+ if(o.glasses){[-1,1].forEach(k=>el(k*62,-8,58,54,0,9));line([[-6,-14],[6,-14]])}
+});}
+function coin(x,y,r,rot=0){at(x,y,1,rot,()=>{el(0,0,r,r,'#ffc933');el(0,0,r*.72,r*.72,'#ffe073',4);txt('₹5',0,3,r*.7,INK)})}
+function toffee(x,y,s,rot,wr){at(x,y,s,rot,()=>{const col=['#e84a5f','#7b4fc4','#2bb3a3','#ff8c32'][Math.abs(wr|0)%4];[-1,1].forEach(k=>poly([[k*38,0],[k*80,-32],[k*68,0],[k*80,32]],col,6));el(0,0,44,30,col,6);line([[-12,-24],[4,24]],'#fff9',9)})}
+function jar(x,y,s,fill,t){at(x,y,s,0,()=>{el(0,6,200,28,'#0002',0);rr(-170,-380,340,380,70,'#ffffff70');const n=Math.round(fill*46);for(let i=0;i<n;i++){const col=i%6,row=Math.floor(i/6);el(-122+col*49+R(i)*8,-34-row*40-R(i+9)*8,33,21,'#ffc933',5)}rr(-135,-420,270,52,16,'#c8553d');rr(-70,-412,140,14,7,INK,0);line([[-135,-320],[-135,-90]],'#fff',18);rr(-105,-240,210,80,16,'#fff6e0');txt('सोना',0,-196,52,INK)})}
+function sparkle(x,y,r){if(r<=0)return;poly([[x,y-r],[x+r*.25,y-r*.25],[x+r,y],[x+r*.25,y+r*.25],[x,y+r],[x-r*.25,y+r*.25],[x-r,y],[x-r*.25,y-r*.25]],'#fff',5)}
+function sparkles(x,y,sp,t){for(let i=0;i<9;i++)sparkle(x+(R(i)-.5)*sp,y+(R(i+20)-.5)*sp,32*Math.max(0,Math.sin(t*6+i*1.7)))}
+function garland(t){for(let i=0;i<10;i++){const x=40+i*112;for(let j=0;j<4+(i%2)*2;j++)el(x+Math.sin(t*2+i+j*.4)*5,30+j*58,24,24,j%2?'#ffd23f':'#ff9f1c',4)}}
+function meter(title,val,y,u,col='#5cf29a'){at(540,y,back(u/.3),.02,()=>{rr(-300,-145,600,290,36,'#ffd23f');txt(title,0,-95,48,INK);rr(-260,-55,520,165,24,INK,0);txt('₹'+Math.round(val).toLocaleString('en-IN'),0,32,104,col)})}
+function bubble(s,x,y,u){if(u<0)return;at(x,y,back(u/.3),-.03,()=>{g.font='700 60px P';const w=g.measureText(s).width+80;poly([[-60,40],[20,40],[-90,140]],'#fff');rr(-w/2,-75,w,140,60,'#fff');g.fillStyle='#fff';g.fillRect(-52,48,64,14);txt(s,0,0,60,INK)})}
+const money=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+function note(){txt('24K सोना • लगभग भाव • GST/making छोड़कर',540,1780,34,'#fff',8)}
+function goldbar(x,y,s,rot=0){at(x,y,s,rot,()=>{poly([[-110,-40],[110,-40],[150,45],[-150,45]],'#ffc933');poly([[-90,-25],[90,-25],[112,25],[-112,25]],'#ffe073',4);txt('GOLD',0,2,34,INK)})}
+/* reveal card for an age: question, drumroll, answer */
+function age(u,t,o){bg(o.a,o.b);rays(540,1100,t,'#ffffff30');floor(1500);const hit=u>=o.at;
+ if(hit){const v=u-o.at;for(let i=0;i<(o.rain||14);i++){const k=v*.75-R(i)*.35;if(k>0&&k<1.2){const x=R(i+3)*1080,y=-80+k*1700;i%3?coinG(x,y,30,k*8):goldbar(x,y,.55,k*5)}}}
+ person(o.who,540,1540,1.12,{t,mood:hit?o.mood:'calm',arms:hit?o.arms:'down',look:hit?0:Math.sin(u*7),grey:o.grey,glasses:o.glasses,tache:o.tache});
+ pill(o.label,540,230,u,92);
+ at(540,520,back(u/.3)*(hit?1+.25*(1-ease((u-o.at)/.2)):1),.02,()=>{rr(-430,-170,860,340,44,'#ffd23f',10);txt('1996 वाला ₹1,000'.replace('1996',o.year),0,-108,48,INK);rr(-385,-55,770,185,28,INK,0);
+  if(hit)txt(o.val,0,42,o.sz||124,'#5cf29a');else txt('₹'+String(Math.floor(R(Math.floor(t*14))*90000+10000)),0,42,124,'#ffffff66')});
+ note()}
+function coinG(x,y,r,rot){at(x,y,1,rot,()=>{el(0,0,r,r,'#ffc933');el(0,0,r*.65,r*.65,'#ffe073',4)})}
+
+function hero(u,t,o){const age=D.age,who=D.handle.length%2?'a':'r';person(who,540,1540,1.15,Object.assign({t,grey:age>=60?2:age>=45?1:0,glasses:age>=40,tache:who=='a'&&age>=30},o))}
+function note(){txt('24K सोना • लगभग भाव • GST/making छोड़कर',540,1780,34,'#fff',8)}
+const SC=[
+(u,t)=>{bg('#ff8a5c','#e84a5f');rays(540,1100,t*1.5,'#ffffff25');floor(1500,'#8f2440');hero(u,t,{mood:'happy'});pill(D.handle,540,280,u,72,'#fff');pill(D.age+' साल 👀',540,470,u-.5,100)},
+(u,t)=>{bg('#cfeaff','#9fd0f5');floor(1500,'#d9a066');hero(u,t,{mood:'calm',look:Math.sin(u*4)});const yr=Math.round(D.now-ease(u/1.2)*D.age);at(540,450,back(u/.3),-.03,()=>{rr(-260,-180,520,370,36,'#fff');rr(-260,-180,520,100,[36,36,0,0],'#e84a5f');txt('जन्म का साल',0,-128,50);txt(''+yr,0,54,160,INK)})},
+(u,t,d)=>{const hit=u>=d*.42;bg('#fff1a8','#ffb300');rays(540,900,t,'#ffffff45');if(hit){const v=u-d*.42;for(let i=0;i<36;i++){const k=v*.75-R(i)*.35;if(k>0&&k<1.2){const x=R(i+3)*1080,y=-80+k*1700;if(i%3){el(x,y,30,30,'#ffc933');el(x,y,19,19,'#ffe073',4)}else{at(x,y,.55,k*5,()=>{poly([[-110,-40],[110,-40],[150,45],[-150,45]],'#ffc933')})}}}}floor(1500);hero(u,t,{mood:hit?'laugh':'shock',arms:hit?'up':'down'});
+ at(540,520,back(u/.3),.02,()=>{rr(-430,-170,860,340,44,'#ffd23f',10);txt(D.year+' वाला ₹1,000',0,-108,48,INK);rr(-385,-55,770,185,28,INK,0);txt(hit?'≈ '+D.val:'₹'+Math.floor(R(Math.floor(t*14))*90000+10000),0,42,D.val.length>9?104:124,hit?'#5cf29a':'#ffffff66')});if(hit)sparkles(540,520,900,t);note()},
+(u,t)=>{bg('#ffe066','#ffc61a');rays(540,1000,t,'#ffffff40');floor(1500);hero(u,t,{mood:'happy',arms:'up'});pill('जल्दी शुरू करो 💪',540,320,u,76,'#fff');pill('+ FOLLOW',540,540+Math.sin(t*9)*10,u-.6,96,'#e84a5f','#fff')}];
+function caption(i,u,d){const words=CAP[i].split(' ');g.font='700 62px P';let lines=[[]],w=0;words.forEach((s,k)=>{const ww=g.measureText(s+' ').width;if(w+ww>880&&lines.at(-1).length){lines.push([]);w=0}lines.at(-1).push([s,k]);w+=ww});
+const L=words.map(s=>s.length+2),tot=L.reduce((a,b)=>a+b);let acc=0,cur=0;const p=cl(u/(d-.25))*tot;L.forEach((l,k)=>{if(p>=acc)cur=k;acc+=l});
+const y0=1600-(lines.length-1)*48;at(540,y0,.92+.08*back(u/.2),0,()=>lines.forEach((ln,j)=>{const full=ln.map(a=>a[0]).join(' '),tw=g.measureText(full).width;g.font='700 62px P';rr(-tw/2-26,j*100-48,tw+52,96,22,'#1d100acc',0);let x=-tw/2;ln.forEach(([s,k])=>{txt(s,x,j*100+4,62,k==cur?'#ffd23f':'#fff',8,'left');x+=g.measureText(s+' ').width})}))}
+function cloud(p){ /* p 0..1, full cover at .5 */const r=Math.sin(p*Math.PI);if(r<=0)return;g.fillStyle='#fff';for(let y=0;y<9;y++)for(let x=0;x<5;x++){g.beginPath();g.arc(x*270+(y%2)*90,y*240,cl(r*1.35-R(x*9+y)*.25)*240,0,7);g.fill()}}
+
+function cloud(p){const r=Math.sin(p*Math.PI);if(r<=0)return;g.fillStyle='#fff';for(let y=0;y<9;y++)for(let x=0;x<5;x++){g.beginPath();g.arc(x*270+(y%2)*90,y*240,cl(r*1.35-R(x*9+y)*.25)*240,0,7);g.fill()}}
+function drawFrame(T){let i=0;while(i<3&&T>=ST[i+1])i++;const u=T-ST[i],d=ST[i+1]-ST[i];g.save();const z=1+.05*(1-ease(u/.25))+.025*u/d;g.translate(540,960);g.scale(z,z);g.translate(-540,-960);SC[i](u,T,d);g.restore();caption(i,u,d);for(let k=1;k<4;k++){const p=(T-ST[k])/.3+.5;if(p>0&&p<1&&k!=2)cloud(p)}}
+
+const PRICES=[63.25,71.75,83.75,102.5,162,176,184,193,202,278.5,506,540,432,486,685,937,1330,1670,1645,1800,1970,2130,2140,2570,3130,3140,3200,3466,4334,4140,4598,4680,5160,4725,4045,4234,4400,4300,4990,5600,5850,7000,8400,10800,12500,14500,18500,26400,31050,29600,28006.5,26343.5,28623.5,29667.5,31438,35220,48651,48720,52670,65330,77913,103870], NOW=new Date().getFullYear(), MAXAGE=NOW-1964;
+const $=id=>document.getElementById(id);
+function parseAge(t){t=t.replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));
+ for(const m of t.matchAll(/(?<![\d,.])\d{1,4}(?![\d,.])/g)){const n=+m[0];if(n>=1964&&n<NOW)return NOW-n;if(n>=1&&n<=MAXAGE)return n}return null}
+function rupees(v){return v>=100000?'₹'+(v/100000).toFixed(1)+' लाख':'₹'+(Math.round(v/100)*100).toLocaleString('en-IN')}
+function scriptFor(handle,age,today){const year=NOW-age,p=PRICES[Math.min(year-1964,PRICES.length-1)],val=rupees(1000*today/p);
+ const cap=[`आप ${age} साल के हो?`,`मतलब आप लगभग ${year} में पैदा हुए।`,`उस साल का ₹1,000 का सोना आज लगभग ${val} का है!`,'जल्दी शुरू करो। Follow कर लो!'];
+ const speech=[cap[0],cap[1],`उस साल का एक हज़ार रुपये का सोना... आज लगभग ${val.slice(1)} रुपये का है!`,cap[3]];
+ return {data:{handle,age,year,val,now:NOW},cap,speech}}
+async function speak(ac,text,key,voice){
+ const r=await fetch('https://api.sarvam.ai/text-to-speech',{method:'POST',headers:{'api-subscription-key':key,'Content-Type':'application/json'},
+  body:JSON.stringify({text,language_code:'hi-IN',target_language_code:'hi-IN',model:'bulbul:v4-flash',speaker:voice,pace:1.1,speech_sample_rate:48000})});
+ if(!r.ok)throw new Error('Sarvam error '+r.status+': '+(await r.text()).slice(0,200));
+ const b=atob((await r.json()).audios[0]);return ac.decodeAudioData(Uint8Array.from(b,x=>x.charCodeAt(0)).buffer)}
+function beep(ac,dest,at,f,dur,gain){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(gain,at);v.gain.exponentialRampToValueAtTime(.001,at+dur);o.connect(v).connect(dest);o.start(at);o.stop(at+dur)}
+const TYPE=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+async function makeReel(ac,handle,age,opts){
+ const s=scriptFor(handle,age,opts.today);let buffers=null,warn='';
+ if(opts.key){try{buffers=[];for(const line of s.speech)buffers.push(await speak(ac,line,opts.key,opts.voice))}catch(e){buffers=null;warn='Made without voice. '+e.message}}
+ D=s.data;CAP=s.cap;ST=[0];
+ s.speech.forEach((line,i)=>ST.push(ST[i]+(buffers?buffers[i].duration:Math.max(1.6,line.length/14))+(i==3?.9:.3)));
+ await document.fonts.load('700 60px P','दो a ₹');
+ const dest=ac.createMediaStreamDestination(),stream=c.captureStream(30);stream.addTrack(dest.stream.getAudioTracks()[0]);
+ const rec=new MediaRecorder(stream,{mimeType:TYPE,videoBitsPerSecond:5e6}),chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+ const done=new Promise(res=>rec.onstop=res);drawFrame(0);const t0=ac.currentTime+.1;
+ if(buffers)buffers.forEach((b,i)=>{const n=ac.createBufferSource();n.buffer=b;n.connect(dest);n.start(t0+ST[i])});
+ const hum=ac.createOscillator(),mute=ac.createGain();mute.gain.value=0;hum.connect(mute).connect(dest);hum.start();  // keeps the audio track alive
+ ST.slice(0,4).forEach(t=>beep(ac,dest,t0+t+.05,620,.12,.15));
+ const reveal=ST[2]+(ST[3]-ST[2])*.42;[1318,1760,2637].forEach((f,k)=>beep(ac,dest,t0+reveal+k*.08,f,.6,.1));
+ rec.start();
+ await new Promise(res=>{const tick=()=>{const T=ac.currentTime-t0;if(T>=ST[4])return res();drawFrame(Math.max(0,T));requestAnimationFrame(tick)};tick()});
+ rec.stop();await done;hum.stop();
+ const type=TYPE.split(';')[0];return {blob:new Blob(chunks,{type}),ext:type.split('/')[1],warn,
+  reply:`${handle} ${s.data.year} वाला ₹1,000 का सोना आज लगभग ${s.data.val} का है। ये रही आपकी reel 👆`}}
+function add(tag,parent,text){const e=document.createElement(tag);if(text)e.textContent=text;parent.append(e);return e}
+$('go').onclick=async()=>{
+ if(!TYPE)return $('status').textContent='This browser cannot record video. Use Chrome or Safari.';
+ const lines=$('comments').value.split('\n').map(l=>l.trim()).filter(Boolean),opts={today:+$('today').value,key:$('key').value.trim(),voice:$('voice').value.trim()};
+ if(!(opts.today>0))return $('status').textContent='Enter the gold price first.';
+ $('go').disabled=true;$('out').textContent='';const ac=new AudioContext();await ac.resume();
+ for(const [i,line] of lines.entries()){
+  $('status').textContent=`Recording ${i+1} of ${lines.length}...`;const box=add('section',$('out'));add('b',box,line);
+  const m=line.match(/^(@[\w.]{1,30})\s*[:\-]?\s*(.*)/),handle=m?m[1]:'दोस्त',age=parseAge(m?m[2]:line);
+  if(age===null){add('p',box,`Skipped: no age from 1 to ${MAXAGE} found`);continue}
+  try{const r=await makeReel(ac,handle,age,opts),url=URL.createObjectURL(r.blob),v=add('video',box);v.src=url;v.controls=true;v.playsInline=true;
+   const a=add('a',box,'Download');a.href=url;a.download=`${handle.replace(/[^\w]/g,'')||'viewer'}_${age}.${r.ext}`;add('p',box,r.reply);if(r.warn)add('p',box,r.warn)}
+  catch(e){add('p',box,e.message)}}
+ await ac.close();$('status').textContent='Done';$('go').disabled=false};
+
+</script>
