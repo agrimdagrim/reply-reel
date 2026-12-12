@@ -1,16 +1,107 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reply reel maker</title>
-<style>@font-face{font-family:P;src:url(Poppins-Bold.ttf)}
-body{font:16px system-ui;max-width:720px;margin:24px auto;padding:0 16px}textarea,input{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0 14px}
-textarea{height:130px}button{padding:11px 22px;font:inherit;cursor:pointer}video{width:240px;display:block;margin:8px 0;border-radius:8px}section{border-top:1px solid #ddd;padding:14px 0}small{color:#666}</style>
-<h1>Reply reel maker</h1>
-<label>Comments, one per line<textarea id=comments>@priya_s: मेरी उम्र 27 है
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold since you were born</title>
+<meta name="description" content="Turns a comment with an age into a short Hindi reel showing what ₹1,000 of gold from that birth year is worth today.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:P;src:url(Poppins-Bold.ttf)}
+:root{--green:#3b5d4d;--sage:#aec3b4;--rust:#ad6547;--ink:#24312b;--paper:#f5f3ec;--soft:#66716b;--butter:#f0e2bb;--line:#dddacd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+h1,h2{font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,5.6vw,56px)}
+h2{font-size:22px;margin-bottom:18px}
+
+header{padding:56px 0 40px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:64px;align-items:center}
+header p{max-width:50ch;margin:20px 0 0;font-size:19px;color:var(--soft)}
+#preview{width:100%;aspect-ratio:9/16;display:block;background:var(--green);border-radius:20px}
+
+.how{padding:0 0 44px}
+.how ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.how li{counter-increment:s;position:relative;background:#fff;border-radius:12px;padding:18px}
+.how li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:14px;margin-bottom:14px}
+.how li:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:9px;height:9px;border:solid var(--green);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.how li:last-child{background:var(--green);color:#fff}
+.how li:last-child::before{background:var(--butter);color:var(--green)}
+.how li b{display:block;font-weight:700;margin-bottom:6px}
+.how li span{display:block;font-size:15px;color:var(--soft)}
+.how li:last-child span{color:var(--butter)}
+.sarvam{margin:32px 0 0;padding:16px 0;border-top:2px solid var(--green);border-bottom:1px solid var(--line);max-width:none}
+.sarvam b{color:var(--green)}
+
+main{padding-top:8px;padding-bottom:64px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:18px}
+label small{font-weight:400;color:var(--soft);font-size:13px;margin-left:4px}
+textarea,input{display:block;width:100%;margin-top:7px;padding:12px 14px;font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px}
+textarea{min-height:130px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+details{margin:0 0 24px}
+summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--green);margin-bottom:14px}
+button{font:600 16px Inter,system-ui,sans-serif;background:var(--green);color:#fff;border:0;border-radius:8px;padding:14px 28px;cursor:pointer}
+button:hover{background:var(--ink)}
+button:disabled{background:var(--sage);color:var(--ink);cursor:wait}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+#status{margin-left:14px;font-weight:600;color:var(--rust)}
+.note{color:var(--soft);font-size:13px}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px;margin-top:32px}
+#out section{background:#fff;border-radius:12px;padding:14px;overflow-wrap:anywhere;align-self:start}
+#out video{width:100%;aspect-ratio:9/16;display:block;margin:10px 0;border-radius:8px;background:var(--ink)}
+#out a{display:inline-block;font-weight:600;color:var(--green)}
+#out p{font-size:14px;margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:20px 0 28px;font-size:13px;color:var(--soft)}
+
+@media (max-width:700px){
+ header .wrap{grid-template-columns:1fr;gap:32px}
+ #preview{max-width:230px;margin:0 auto}
+ .how ol{grid-template-columns:1fr;gap:28px}
+ .how li:not(:last-child)::after{right:auto;left:30px;top:auto;bottom:-18px;transform:rotate(135deg)}
+ .row{grid-template-columns:1fr}
+}
+</style>
+
+<header><div class="wrap">
+ <div>
+  <h1>Gold since you were born</h1>
+  <p>Someone comments their age. This page turns it into a short Hindi reel showing what ₹1,000 of gold, bought the year they were born, would be worth today.</p>
+ </div>
+ <canvas id="preview" width="540" height="960" aria-label="Preview of a reply reel"></canvas>
+</div></header>
+
+<div class="how"><div class="wrap">
+ <h2>How it works</h2>
+ <ol>
+  <li><b>Paste the comments</b><span>One per line, such as “@priya: meri age 27 hai”. A birth year works too.</span></li>
+  <li><b>The gold is worked out</b><span>₹1,000 buys a certain weight at that year’s average price. That weight is valued at today’s price.</span></li>
+  <li><b>A reel is made for each</b><span>It is drawn and recorded in your browser. Download it and post it as your reply.</span></li>
+ </ol>
+ <p class="sarvam"><b>What is Sarvam?</b> Sarvam is an Indian company that builds AI for Indian languages. Its Bulbul model turns written text into spoken Hindi, and gives the reel its voice. You need your own Sarvam API key for that. Without one, the reel has sound effects only.</p>
+</div></div>
+
+<main class="wrap">
+ <h2>Make reply reels</h2>
+ <label>Comments, one per line
+  <textarea id="comments">@priya_s: मेरी उम्र 27 है
 @rahul.k: 45</textarea></label>
-<label>Today's gold price (₹ per 10 g, 24K) <small id=asof>as of 12 Dec 2026, please update</small><input id=today type=number value=128510></label>
-<label>Sarvam API key <small>(optional, for the voice. Sent only to Sarvam and not saved.)</small><input id=key type=password autocomplete=off></label>
-<label>Sarvam voice ID<input id=voice value=shubh_enhi_ads></label>
-<button id=go>Generate reels</button> <span id=status></span>
-<p><small>Keep this tab open while it records (about 15 seconds per reel). Values are approximate: yearly average for the birth year, no GST or making charges.</small></p>
-<div id=out></div>
+ <div class="row">
+  <label>Today’s gold price <small id="asof">₹ per 10 g, 24K, as of 12 Dec 2026</small>
+   <input id="today" type="number" inputmode="numeric" value="128510"></label>
+  <label>Sarvam API key <small>optional, not saved</small>
+   <input id="key" type="password" autocomplete="off"></label>
+ </div>
+ <details><summary>Change the voice</summary>
+  <label>Sarvam voice ID <input id="voice" value="shubh_enhi_ads"></label></details>
+ <button id="go">Generate reels</button><span id="status" role="status"></span>
+ <p class="note">Keep this tab open while it records, about 15 seconds for each reel.</p>
+ <div id="out"></div>
+</main>
+
+<footer><div class="wrap">Values are approximate. They use 24K yearly average prices from BankBazaar and leave out GST and making charges. Past prices do not predict future returns.</div></footer>
+
 <script>
 
 const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d'),INK='#2b1a12',W=1080,H=1920;
@@ -126,7 +217,7 @@ async function makeReel(ac,handle,age,opts){
  ST.slice(0,4).forEach(t=>beep(ac,dest,t0+t+.05,620,.12,.15));
  const reveal=ST[2]+(ST[3]-ST[2])*.42;[1318,1760,2637].forEach((f,k)=>beep(ac,dest,t0+reveal+k*.08,f,.6,.1));
  rec.start();
- await new Promise(res=>{const tick=()=>{const T=ac.currentTime-t0;if(T>=ST[4])return res();drawFrame(Math.max(0,T));requestAnimationFrame(tick)};tick()});
+ await new Promise(res=>{const tick=()=>{const T=ac.currentTime-t0;if(T>=ST[4])return res();drawFrame(Math.max(0,T));mirror();requestAnimationFrame(tick)};tick()});
  rec.stop();await done;hum.stop();
  const type=TYPE.split(';')[0];return {blob:new Blob(chunks,{type}),ext:type.split('/')[1],warn,
   reply:`${handle} ${s.data.year} वाला ₹1,000 का सोना आज लगभग ${s.data.val} का है। ये रही आपकी reel 👆`}}
@@ -145,4 +236,8 @@ $('go').onclick=async()=>{
   catch(e){add('p',box,e.message)}}
  await ac.close();$('status').textContent='Done';$('go').disabled=false};
 
+
+const pv=document.getElementById('preview').getContext('2d');
+function mirror(){pv.drawImage(c,0,0,540,960)}
+document.fonts.load('700 60px P','दो a ₹').then(()=>{const s=scriptFor('@priya_s',27,+document.getElementById('today').value);D=s.data;CAP=s.cap;ST=[0,1.8,4.2,8,10.3];drawFrame(7);mirror()});
 </script>
